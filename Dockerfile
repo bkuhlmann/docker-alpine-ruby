@@ -5,7 +5,7 @@ FROM alpine:3.25.1
 LABEL description="Alchemists Alpine Ruby"
 LABEL maintainer="Brooke Kuhlmann <brooke@alchemists.io>"
 
-ARG GIT_VERSION=2.56.1
+ARG GIT_VERSION=2.98.0
 ARG RUBY_SHA=1537f7a6003c436546ecab6b48b6e7725a9af2328f45a8af7f42f41c5df90ab8
 ARG RUBY_VERSION=4.0.10
 ARG RUST_TOOLCHAIN_VERSION=1.100.1
