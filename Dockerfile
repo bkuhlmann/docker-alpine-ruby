@@ -6,8 +6,8 @@ LABEL description="Alchemists Alpine Ruby"
 LABEL maintainer="Brooke Kuhlmann <brooke@alchemists.io>"
 
 ARG GIT_VERSION=2.98.0
-ARG RUBY_SHA=1537f7a6003c436546ecab6b48b6e7725a9af2328f45a8af7f42f41c5df90ab8
-ARG RUBY_VERSION=4.0.10
+ARG RUBY_SHA=8376efd7f7bc01d7ab3af91da06f84eac2116092a06f1d01123eef4c0aba0236
+ARG RUBY_VERSION=4.1.0
 ARG RUST_TOOLCHAIN_VERSION=1.101.0
 ARG RUSTUP_VERISON=1.29.4
 
@@ -162,21 +162,15 @@ RUN <<STEPS
   mkdir -p /usr/src/ruby
   tar -xJf ruby.tar.xz --directory /usr/src/ruby --strip-components=1
   rm ruby.tar.xz
-
-  # Ruby (thread patch)
-  # - https://github.com/docker-library/ruby/issues/196
-  # - https://bugs.ruby-lang.org/issues/14387#note-13 (patch source)
-  # - https://bugs.ruby-lang.org/issues/14387#note-16 (breaks glibc which doesn't matter here)
   cd /usr/src/ruby
-  wget --quiet -O "thread-stack-fix.patch" "https://bugs.ruby-lang.org/attachments/download/7081/0001-thread_pthread.c-make-get_main_stack-portable-on-lin.patch"
-  echo '3ab628a51d92fdf0d2b5835e93564857aea73e0c1de00313864a94a6255cb645 *thread-stack-fix.patch' | sha256sum --check --strict
-  patch -p1 -i thread-stack-fix.patch
-  rm thread-stack-fix.patch
-
-  autoconf
-  gnuArch="$(dpkg-architecture --query DEB_BUILD_GNU_TYPE)"
 
   # Ruby (build)
+  sed -i -e 's/\b__u32\b/uint32_t/g' -e 's/\b__u64\b/uint64_t/g' file.c
+  autoconf
+  gnuArch="$(dpkg-architecture --query DEB_BUILD_GNU_TYPE)"
+  # full RELRO: "-z now" disables lazy binding so the loader can map the GOT read-only at startup
+  # https://github.com/docker-library/ruby/pull/529
+  export LDFLAGS='-Wl,-z,relro -Wl,-z,now';
   ./configure --build="$gnuArch" \
               --disable-install-doc \
               --enable-shared ${rustArch:+--enable-yjit} ${rustArch:+--enable-zjit}
