@@ -6,6 +6,6 @@ source "https://rubygems.org"
 
 gem "caliber", "~> 0.99"
 gem "debug", "~> 1.13"
-gem "git-lint", "~> 11.0"
+gem "git-lint", "~> 12.0"
 gem "milestoner", "~> 23.0"
 gem "rake", "~> 13.4"
